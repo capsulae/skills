@@ -6,9 +6,11 @@
 
 ## 1. 确定性分治七步执行序列
 
-🚫 **严禁调用 `view_file` 连续分段翻阅 `raw/` 原件试图单 Agent 硬吞并单卡提交！**
+🚫 **严禁调用 `read_file` 连续分段翻阅 `raw/` 原件试图单 Agent 硬吞并单卡提交！**
 
 ```python
+update_steps(...)  # 启用实时进度清单追踪七步分治状态
+
 # Step 1: 全景骨架探测 (提取目录树 TOC、前言与符号表)
 inspect_res = run_command(CommandLine=f'python .scripts/slice_raw.py inspect --file "{item.file}" --json')
 
@@ -28,7 +30,7 @@ for task in plan_res.subagents:
 run_command(CommandLine="python .scripts/gatekeeper.py promote-drafts")
 
 # Step 5: 存量主题对齐演进与双向织网
-# 检索关联存量主题卡，调用 view_file(EndLine=手记标题前) 读取，严格执行 SKILL.md §2.4 (童子军嗅探升级、流变探针、收敛三级阀与时序表折叠)
+# 检索关联存量主题卡，调用 read_file(EndLine=手记标题前) 读取，严格执行 SKILL.md §2.4 (童子军嗅探升级、流变探针、收敛三级阀与时序表折叠)
 
 # Step 6: 保真度强制审计 (核验章节全貌与拓扑深度，不达标一票否决)
 run_command(CommandLine=f'python .scripts/slice_raw.py audit --wiki "{item.target_wiki_hint}"')
@@ -46,12 +48,12 @@ log_text = f"""## [{date}] 摄取 | {doc.title}
 - **新增资料出处 (1篇)**: [[{doc.wiki_title}]]
 - **全新孵化主题 ({cluster_cnt}个)**: {cluster_desc}
 - **主题对齐演进 ({aligned_cnt}个)**: {aligned_desc}"""
-write_to_file(TargetFile=".scratch/log_entry.md", CodeContent=log_text, Description="生成超长文献分治摄取日志", Overwrite=True)
+write_file(Path=".scratch/log_entry.md", Content=log_text, Overwrite=True)
 
 cmd = f'python .scripts/gatekeeper.py commit --file "{item.file}" --wiki "{item.target_wiki_hint}" --date "{date}" --log-file ".scratch/log_entry.md" --cluster-wikis ' + ' '.join(f'"{w}"' for w in cluster_wikis)
 
 if staging_terms:
-    write_to_file(TargetFile=".scratch/terms.json", CodeContent=json.dumps(staging_terms, ensure_ascii=False, indent=2), Description="暂存新词表", Overwrite=True)
+    write_file(Path=".scratch/terms.json", Content=json.dumps(staging_terms, ensure_ascii=False, indent=2), Overwrite=True)
     cmd += ' --terms-file ".scratch/terms.json"'
 
 run_command(CommandLine=cmd)

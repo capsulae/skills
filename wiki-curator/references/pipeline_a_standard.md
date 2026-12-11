@@ -8,7 +8,7 @@
 
 ```python
 # Step A2: 原文精读与核心要素提炼
-view_file(AbsolutePath=item.file)
+read_file(Path=item.file)
 # 严格按照 SKILL.md §2.2(1) 定义的四类文献提炼法则提取背景、突破、参数与边界，并对照 §2.1 & §2.2 裁决 L1~L6 等级与模式 A/B/C
 
 # Step A3: 术语圈定与拓扑查词
@@ -17,7 +17,7 @@ view_file(AbsolutePath=item.file)
 # Step A4: 文献卡落盘、直通子卡锻造与存量主题双向织网
 # 1. 文献卡落盘: 按 SKILL.md §2.2(1) 模板将文献卡写入 item.target_wiki_hint
 # 2. 直通子卡锻造: 若符合 §2.4 直通建页特权 (L1/L4 <= 3张, L2/L3突破 <= 1张)，锻造下游实操卡写入 wiki/ 并记入 direct_spawns
-# 3. 存量主题演进: 检索讨论领域内的存量主题卡（wiki/<规范中文名>.md），调用 view_file(EndLine=手记标题前) 读取，严格按 SKILL.md §2.4 执行童子军嗅探、流变探针、收敛三级阀、时序表折叠与双向互链
+# 3. 存量主题演进: 检索讨论领域内的存量主题卡（wiki/<规范中文名>.md），调用 read_file(EndLine=手记标题前) 读取，严格按 SKILL.md §2.4 执行童子军嗅探、流变探针、收敛三级阀、时序表折叠与双向互链
 
 # Step A5: 单篇提交原子闭环
 spawned_cnt = len(direct_spawns) if direct_spawns else 0
@@ -30,12 +30,12 @@ log_text = f"""## [{date}] 摄取 | {doc.title}
 - **新增资料出处 (1篇)**: [[{doc.wiki_title}]]
 - **全新孵化主题 ({spawned_cnt}个)**: {spawned_desc}
 - **主题对齐演进 ({aligned_cnt}个)**: {aligned_desc}"""
-write_to_file(TargetFile=".scratch/log_entry.md", CodeContent=log_text, Description="生成摄取日志", Overwrite=True)
+write_file(Path=".scratch/log_entry.md", Content=log_text, Overwrite=True)
 
 cmd = f'python .scripts/gatekeeper.py commit --file "{item.file}" --wiki "{item.target_wiki_hint}" --date "{date}" --log-file ".scratch/log_entry.md"'
 
 if staging_terms:
-    write_to_file(TargetFile=".scratch/terms.json", CodeContent=json.dumps(staging_terms, ensure_ascii=False, indent=2), Description="暂存新词表", Overwrite=True)
+    write_file(Path=".scratch/terms.json", Content=json.dumps(staging_terms, ensure_ascii=False, indent=2), Overwrite=True)
     cmd += ' --terms-file ".scratch/terms.json"'
 
 if direct_spawns:  # 符合 SKILL.md §2.4 直通建页特权 (L1/L4 <= 3张, L2/L3突破 <= 1张)

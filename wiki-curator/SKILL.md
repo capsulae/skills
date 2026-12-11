@@ -21,19 +21,21 @@ if user_intent in ["执行摄入流程", "摄取新资料", "处理新文献", "
         diff_res = run_command(CommandLine="python .scripts/gatekeeper.py diff")
         if diff_res.status == "IDLE" or not diff_res.diff_queue:
             break
+        if len(diff_res.diff_queue) >= 2:
+            update_steps(...)  # 启用实时进度清单追踪批量队列消费状态
         item = diff_res.diff_queue[0]  # 每次锁定消费队首第一篇
         assert "/" not in item.file.removeprefix("raw/")
         
         if item.ingestion_track == "STANDARD":
-            view_file(AbsolutePath="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_a_standard.md")
+            read_file(Path="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_a_standard.md")
         elif item.ingestion_track == "MASSIVE_DUAL_TRACK":
-            view_file(AbsolutePath="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_a_massive.md")
+            read_file(Path="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_a_massive.md")
             
     # 全队列消费完毕总体验收
     assert run_command(CommandLine="python .scripts/gatekeeper.py diff")["status"] == "IDLE"
 
 elif user_intent in ["批量孵化主题", "扫描幽灵雷达", "孵化topics", "扫描幽灵主题", "维护wiki卡片"]:
-    view_file(AbsolutePath="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_b_incubate.md")
+    read_file(Path="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_b_incubate.md")
 
 elif user_intent in ["合流词表", "整理受控词", "日志归档", "指标回填"]:
     # 流水线 C：系统维护与合流
@@ -42,7 +44,7 @@ elif user_intent in ["合流词表", "整理受控词", "日志归档", "指标�
     # 提示 backfill_recommended 时执行: python .scripts/gatekeeper.py backfill-metrics
 
 elif user_intent in ["合成高阶洞察", "跨学科映射", "全景方案推演", "合成洞察", "知识库问答", "检索知识库"]:
-    view_file(AbsolutePath="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_d_e_insight_query.md")
+    read_file(Path="g:\\OneDrive\\利刃的第二大脑\\.agents\\skills\\wiki-curator\\references\\pipeline_d_e_insight_query.md")
 
 else:
     raise ValueError("意图未匹配，严禁越界执行")
@@ -232,7 +234,7 @@ if card.lines > 180:
 
 > ⚡ **脚本报错熔断自愈协议 (Max Retry = 1)**：
 > 1. 若命令返回非零码，仅允许对照下表检查参数后执行 **最多 1 次修正重试**；
-> 2. 🚫 **黑盒铁律**：即使 stderr 包含 `.scripts/*.py` 的 Traceback 报错堆栈，也**绝对严禁调用 `view_file` 或终端命令窥探源码**！
+> 2. 🚫 **黑盒铁律**：即使 stderr 包含 `.scripts/*.py` 的 Traceback 报错堆栈，也**绝对严禁调用 `read_file` 或终端命令窥探源码**！
 > 3. 若修正 1 次后仍报错，**立即熔断中断工序，向人类输出原始错误信息求助**。
 
 | 操作目标 | 标准确定性命令模板 | 关键约束与前置条件 |

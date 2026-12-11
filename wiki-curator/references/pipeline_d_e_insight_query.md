@@ -26,12 +26,12 @@
 
 ```python
 # Step 1: 驾驶舱索引导航与受控词定位 (必须使用工作区绝对路径)
-view_file(AbsolutePath="g:\\OneDrive\\利刃的第二大脑\\index.md")
+read_file(Path="g:\\OneDrive\\利刃的第二大脑\\index.md")
 query_res = run_command(CommandLine='python .scripts/gatekeeper.py query-terms --terms ' + ' '.join(f'"{t}"' for t in query_terms))
 
 # Step 2: 精读目标卡片 (问答与洞察推演态下允许全文读取 "## 4. 个人思考与实战手记" 作为高权重实战上下文)
 for card_path in matched_cards:
-    view_file(AbsolutePath=f"g:\\OneDrive\\利刃的第二大脑\\{card_path}")
+    read_file(Path=f"g:\\OneDrive\\利刃的第二大脑\\{card_path}")
 
 # Step 3: 认识论分栏输出与复利沉淀
 # - 回答中必须显式区分 [客观文献共识 (Sections 1-3)] 与 [个人实战手记推演 (Section 4)]，严禁将未验证个人猜想混同为外部文献客观结论；
